@@ -14,6 +14,8 @@
 
 ## 368 готовых validation-сцен · выбор связей
 
+В готовых сценах концы и кандидаты заданы заранее, оценка заканчивается на consistency.
+
 Top-1 — сцены с истинным кандидатом на первом месте. AUROC и AUPRC по 2 298 PAIR и 1 773 JUNCTION. Сравнение прежних и текущих энкодеров. [Предыдущий запуск](../../artifacts/varvara/ct28_graph_lira/ccta3d/README.md)
 
 | Кандидат | Модель | Top-1, было → стало | AUROC, было → стало | AUPRC, было → стало |
@@ -125,15 +127,22 @@ Brier снизился у всех пяти validation-пациентов. Пе�
 
 | Условие | Модель | 368 сцен после consistency, точные / ложные / неполные | Пять масок, восстановлено разрывов / ложных связей |
 | --- | --- | --- | --- |
-| Исходный | CNN | 27 / 0 / 0 | 0/15 / 0 |
-| Исходный | ANZA | 27 / 1 / 0 | 0/15 / 0 |
+| `fixed_lps` (база) | CNN | 27 / 0 / 0 | 0/15 / 0 |
+| `fixed_lps` (база) | ANZA | 27 / 1 / 0 | 0/15 / 0 |
 | Ranking 0,5 | CNN | 45 / 0 / 0 | 1/15 / 0 |
 | Ranking 0,5 | ANZA | 46 / 2 / 0 | 0/15 / 0 |
 | ANZA без осевой анизотропии | ANZA | 25 / 0 / 0 | 0/15 / 0 |
 | DeepSets | CNN | 35 / 1 / 0 | 0/15 / 0 |
 | DeepSets | ANZA | 46 / 2 / 0 | 0/15 / 0 |
+| `canonical` | CNN | 35 / 0 / 0 | 0/15 / 0 |
+| `canonical` | ANZA | 35 / 0 / 0 | 0/15 / 0 |
+| Объединённая карта концов | CNN | 38 / 0 / 0 | 0/15 / 0 |
+| Объединённая карта концов | ANZA | 26 / 1 / 0 | 0/15 / 0 |
 | Выбор JUNCTION по геометрии | CNN | 27 / 0 / 0 | 0/15 / 0 |
 | Выбор JUNCTION по геометрии | ANZA | 27 / 1 / 0 | 0/15 / 0 |
+
+При переходе `fixed_lps` → `canonical` до consistency (точные / ложные / неполные) CNN 146 / 23 / 1 → 144 / 19 / 0, ANZA 137 / 25 / 0 → 146 / 21 / 0.
+В обоих режимах все 22 окна отклонены до построения пути. Маски совпали по SHA256.
 
 **Локальные метрики, вес ранжирования 0 → 0,5**
 
@@ -152,6 +161,32 @@ Brier снизился у всех пяти validation-пациентов. Пе�
 
 Выбор JUNCTION по геометрии изменил развилку в 11 из 368 исходных сцен у каждой сети. После consistency совпали и принятые сцены, и развилки.
 
+**Ориентация патча ANZA.** `fixed_lps` → `canonical` на тех же кандидатах и фолдах.
+
+| Модель | Тип | Выборка | Кандидатов | Top-1 | AUROC | AUPRC |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| ANZA | PAIR | Train OOF, 5 фолдов | 6336 | 413/486 → 448/486 | 0,9298 → 0,9459 | 0,5716 → 0,5608 |
+| ANZA | PAIR | Development-validation | 2298 | 145/170 → 165/170 | 0,9618 → 0,9818 | 0,6798 → 0,8171 |
+| ANZA | JUNCTION | Train OOF, 5 фолдов | 4685 | 165/214 → 165/214 | 0,8918 → 0,9096 | 0,2026 → 0,2816 |
+| ANZA | JUNCTION | Development-validation | 1773 | 55/72 → 59/72 | 0,9321 → 0,9458 | 0,3098 → 0,3190 |
+
+[Протоколы canonical](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/canonical/outputs/)
+
+**Карты концов.** Раздельные → общая при `fixed_lps` на тех же кандидатах и фолдах. Меняются входной блок и извлечение координат концов.
+
+| Модель | Тип | Выборка | Кандидатов | Top-1 | AUROC | AUPRC |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| CNN | PAIR | Train OOF, 5 фолдов | 6336 | 417/486 → 430/486 | 0,9533 → 0,9573 | 0,6330 → 0,6821 |
+| CNN | PAIR | Development-validation | 2298 | 149/170 → 148/170 | 0,9635 → 0,9614 | 0,6955 → 0,6439 |
+| CNN | JUNCTION | Train OOF, 5 фолдов | 4685 | 177/214 → 170/214 | 0,9247 → 0,9288 | 0,2930 → 0,3289 |
+| CNN | JUNCTION | Development-validation | 1773 | 57/72 → 59/72 | 0,9733 → 0,9417 | 0,5944 → 0,3768 |
+| ANZA | PAIR | Train OOF, 5 фолдов | 6336 | 413/486 → 403/486 | 0,9298 → 0,9328 | 0,5716 → 0,5486 |
+| ANZA | PAIR | Development-validation | 2298 | 145/170 → 139/170 | 0,9618 → 0,9446 | 0,6798 → 0,4915 |
+| ANZA | JUNCTION | Train OOF, 5 фолдов | 4685 | 165/214 → 162/214 | 0,8918 → 0,9053 | 0,2026 → 0,3116 |
+| ANZA | JUNCTION | Development-validation | 1773 | 55/72 → 56/72 | 0,9321 → 0,9123 | 0,3098 → 0,3485 |
+
+[Протоколы summed](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/summed/outputs/)
+
 Остальные энкодеры, top-1 / AUROC / AUPRC.
 
 | Условие | Модель | Кандидат | Train OOF, 5 фолдов | Development-validation |
@@ -162,16 +197,44 @@ Brier снизился у всех пяти validation-пациентов. Пе�
 | DeepSets | CNN | JUNCTION | 180/214 / 0,9641 / 0,4542 | 61/72 / 0,9660 / 0,4976 |
 | DeepSets | ANZA | PAIR | 398/486 / 0,9135 / 0,5371 | 147/170 / 0,9439 / 0,5979 |
 | DeepSets | ANZA | JUNCTION | 190/214 / 0,9840 / 0,6868 | 63/72 / 0,9877 / 0,7403 |
+| `canonical` | CNN | PAIR | 452/486 / 0,9662 / 0,6733 | 157/170 / 0,9759 / 0,6912 |
+| `canonical` | CNN | JUNCTION | 191/214 / 0,9694 / 0,4994 | 66/72 / 0,9749 / 0,5795 |
 
 > **Артефакты в `varvara/` хранятся локально. На GitHub их нет.**
 
 - Ranking 0,5 — [решения до и после gate](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/ranking/scenes/summary.json) · [маски и ошибки связности](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/ranking/masks/patient_metrics.csv)
 - Без осевой анизотропии — [решения](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/noaxial/scenes/summary.json) · [маски](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/noaxial/masks/patient_metrics.csv)
 - DeepSets — [решения](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/deepsets/scenes/summary.json) · [маски](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/deepsets/masks/patient_metrics.csv)
+- `canonical` — [решения](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/canonical/scenes/summary.json) · [маски](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/canonical/masks/patient_metrics.csv)
+- Объединённая карта концов — [решения](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/summed/scenes/summary.json) · [маски](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/summed/masks/patient_metrics.csv)
 - JUNCTION по геометрии — [решения](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/historical_identity/scenes/summary.json) · [маски](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/historical_identity/masks/patient_metrics.csv)
 
-[Конфигурации и порядок прогонов](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/run_matrix.py) · [Основная очередь](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/queue_status.json) · [Дополнительные сравнения](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/extension_status.json) · [Журнал возобновления](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/resume_queue.log)
+[Конфигурации и порядок прогонов](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/run_matrix.py)
 <!-- end-ct28-seed-20261102-ablations -->
+
+## Аудит путей · вес ранжирования 0,5
+
+Path v2 проверили на точных сценах после consistency (35 общих у CNN и ANZA). Две ложные пары ANZA в аудит не вошли.
+
+Разрез радиусом 1,5 мм сделали на скелете целой маски рядом с серединой PAIR или расчётным узлом JUNCTION. Для записи BOTH требовались два пригодных разреза. Пригодный разрез сохранял заданные концы и разделял их на нужные фрагменты. На пяти полных масках концы искали после разреза.
+
+| Модель | Точные сцены, PAIR / JUNCTION / BOTH | Сцены с путями | Пригодные / восстановленные разрезы | Восстановлено вокселей просвета / скелета | Воксели вне эталона / добавлено |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CNN | 44 / 1 / 0 | 45/45 | 37 / 37 | 227/3 401 / 54/245 | 13/240 |
+| ANZA | 43 / 2 / 1 | 46/46 | 36 / 36 | 227/3 043 / 52/243 | 14/241 |
+
+Все пригодные разрезы относились к PAIR. Разрез задел конец в 4 сценах CNN и 6 ANZA. Ещё по 4 сцены у каждой модели остались связными. Воксели вне эталона добавились в 5 сценах CNN и 6 ANZA. [Сцены CNN](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/ranking/scene_path_audit/scene_metrics.csv) · [Сцены ANZA](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/ranking/anza_scene_path_audit/scene_metrics.csv)
+
+**Аудит VTK.** Готовые маршруты сравнили с эталонными дугами при допуске 0,75 мм.
+
+| Модель | Тип | Маршрутов / рукавов | Доля маршрута рядом с дугой | Покрытие дуги |
+| --- | --- | ---: | ---: | ---: |
+| CNN | PAIR | 44 | 97,0% | 98,3% |
+| ANZA | PAIR | 44 | 95,3% | 97,2% |
+| CNN | JUNCTION | 3 | 73,2% | 81,2% |
+| ANZA | JUNCTION | 9 | 82,6% | 85,3% |
+
+При допуске 1,5 мм обе доли составили 100%. Ошибка узла JUNCTION у CNN 1,33 мм, у ANZA 0,86–1,33 мм. Сближений с несмежными дугами в пределах 0,75 мм не было. [VTK CNN](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/ranking/scene_path_audit/centerline_summary.json) · [VTK ANZA](../../varvara/anza_lira_local_results/ct28_structure_ablations_20261102/ranking/anza_scene_path_audit/centerline_summary.json)
 
 ## Что остаётся по исходному заданию
 
@@ -179,6 +242,4 @@ Brier снизился у всех пяти validation-пациентов. Пе�
 
 ## Отложенные абляции
 
-- **Ориентация патча (`20261102`).** `canonical` против `fixed_lps`.
-- **Карты концов (`20261102`).** Объединённая карта против раздельных.
 - **Контрастная ANZA (опционально после основного сравнения).** Сравнить с обычной ANZA в полном каскаде CT28. Пока проверены скор и градиенты на искусственном входе.

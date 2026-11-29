@@ -48,7 +48,7 @@ CNN и ANZA обучали на MPS, маски оценивали на CPU. П�
 | 961 · готовая validation-сцена · CNN | Ложный `PAIR` в сцене `NONE` повторился 11 раз из 15. |
 | 966 · готовая validation-сцена · CNN | В сцене `BOTH` принят только верный `PAIR`. Вероятность `BOTH` — 0,049. |
 
-[Срезы КТ](../../../../varvara/anza_lira_local_results/ccta3d_followup_20261109/failure_case_oblique_ct.png) · [Разбор случаев](../../../../varvara/anza_lira_local_results/ccta3d_followup_20261109/failure_cases.json)
+[Разбор случаев](../../../../varvara/anza_lira_local_results/ccta3d_followup_20261109/failure_cases.json)
 
 ## Наши дополнительные проверки и абляции
 
